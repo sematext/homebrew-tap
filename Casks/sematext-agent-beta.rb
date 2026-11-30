@@ -1,9 +1,9 @@
 cask "sematext-agent-beta" do
   arch arm: "arm64", intel: "amd64"
 
-  version "4.7.0"
-  sha256 arm:   "6d1d079132185652a49f4c9ff0fded9d9782b147a57eb53a9b97f9252e9f1b10",
-         intel: "9e484d4eebf716ab88d7cbcbe15e199b82aafee3d698116fbeb9e90da92c82ad"
+  version "4.13.0-rc.1"
+  sha256 arm:   "3e02de21a117ab818093ad633590094055dd87ef9cc0f20141e417a0fd886b0a",
+         intel: "c9917db2d18fcae79b3bf49bc6ca77a049a7215e54dea475e5627ee09917aaa3"
 
   url "https://pub-repo.sematext.com/macos/sematext-agent/#{version}/st-agent_#{version}_darwin_#{arch}.tar.gz"
   name "Sematext Agent (beta)"
