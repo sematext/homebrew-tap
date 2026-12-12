@@ -1,9 +1,9 @@
 cask "sematext-agent" do
   arch arm: "arm64", intel: "amd64"
 
-  version "4.7.0"
-  sha256 arm:   "6d1d079132185652a49f4c9ff0fded9d9782b147a57eb53a9b97f9252e9f1b10",
-         intel: "9e484d4eebf716ab88d7cbcbe15e199b82aafee3d698116fbeb9e90da92c82ad"
+  version "4.13.0"
+  sha256 arm:   "a6ad6aca7940c4bfb5ef9184835f28a136c680dc2b96fbb65cfbe760eef02bfd",
+         intel: "0322275712735691768822d3715949bf3b7c3aac398d7e89e1c22b2239a5d6d2"
 
   url "https://pub-repo.sematext.com/macos/sematext-agent/#{version}/st-agent_#{version}_darwin_#{arch}.tar.gz"
   name "Sematext Agent"
@@ -32,7 +32,17 @@ cask "sematext-agent" do
   uninstall launchctl: "com.sematext.agent",
             delete:    "/opt/spm/spm-monitor/bin/st-agent"
 
-  zap delete: "/opt/spm"
+  # Takes AI Agent Watch out of the agents' settings before /opt/spm goes. Not
+  # in uninstall: brew upgrade runs that stanza too. A script takes no env:,
+  # so /usr/bin/env pins SPM_ROOT to /opt/spm as the postflight does; brew
+  # drops a caller's SPM_ROOT already, so this is a second guard.
+  zap script: {
+        executable:   "/usr/bin/env",
+        args:         ["SPM_ROOT=/opt/spm", "#{staged_path}/st-agent", "ai-agent-watch", "remove"],
+        sudo:         true,
+        must_succeed: false,
+      },
+      delete: "/opt/spm"
 
   caveats <<~EOS
     Sematext Agent runs as a root LaunchDaemon. Install and start it with your
@@ -40,7 +50,18 @@ cask "sematext-agent" do
 
       sudo st-agent macos-service install --infra-token <token> --region eu
 
+    To have AI Agent Watch see Claude Code, Codex, OpenCode and pi on this Mac,
+    set them up with:
+
+      sudo st-agent ai-agent-watch install
+
     brew upgrade reinstalls the daemon (one sudo prompt). Config and tokens
-    stay in /opt/spm until `brew uninstall --zap sematext/tap/sematext-agent`.
+    stay in /opt/spm until `brew uninstall --zap sematext/tap/sematext-agent`, which
+    also takes AI Agent Watch out of the agents' settings. A plain brew
+    uninstall leaves it there: the AI CLIs keep sending prompts, tool calls
+    and their results to 127.0.0.1:4347 and 4349, to whoever listens there.
+    Before a plain uninstall, take it out with:
+
+      sudo st-agent ai-agent-watch remove
   EOS
 end
